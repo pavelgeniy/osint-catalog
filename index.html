@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSINT-каталог инструментов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--line:#1f4672;--ink:#f3f7fb;--mute:#a9c1d9;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px}
+h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.sub b{color:var(--ink);font-weight:600}
+.search{position:relative}
+#q{width:100%;font:inherit;font-size:18px;padding:14px 16px 14px 46px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--sky)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.7}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
+.chip{flex:none;font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip span{color:var(--mute);margin-left:6px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--sky);color:#0a2540;border-color:var(--sky)}
+.chip[aria-pressed=true] span{color:#0a2540}
+.chip.ua{border-color:#ffd500}
+.chip:focus-visible,.tog:focus-within,button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:6px;font-size:15px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;background:transparent;color:var(--ink);border:0;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--line)}
+.tog{display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;color:var(--mute)}
+.tog input{width:18px;height:18px;accent-color:var(--sky)}
+.count{color:var(--mute);font-size:14px;margin:14px 0 6px}
+.count b{color:var(--ink);font-size:20px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;padding-bottom:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.top{display:flex;gap:8px;align-items:flex-start}
+.top a{font-weight:600;font-size:17px;text-decoration:none;color:var(--ink);flex:1;overflow-wrap:anywhere}
+.top a:hover{color:var(--sky);text-decoration:underline}
+.star{font:inherit;font-size:20px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;width:36px;height:36px;margin:-6px -6px 0 0;flex:none}
+.star[aria-pressed=true]{color:var(--pink)}
+.host{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.path{font-size:13px;color:var(--sky)}
+.d{font-size:15px;margin:0;color:#dbe6f1}
+.d.en{color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.t{font-size:13px;padding:2px 8px;border-radius:6px;background:#173a63;color:var(--ink)}
+.t.free{background:#14513f}.t.freemium{background:#3d4a1a}.t.paid{background:#5a2236}
+.t.a{background:#5a2236}.t.w{background:#4d3a12}.t.k{background:var(--pink);color:#0a2540}.t.ua{background:#ffd500;color:#0a2540}
+.more{display:block;margin:6px auto 30px;font:inherit;font-size:16px;min-height:44px;padding:8px 22px;border-radius:10px;border:1px solid var(--sky);background:transparent;color:var(--sky);cursor:pointer}
+.empty{color:var(--mute);padding:30px 0}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 0}
+summary{cursor:pointer;color:var(--sky);min-height:28px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--mute);margin-top:8px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+footer p{max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>OSINT-каталог</h1>
+  <p class="sub">Все поисковые инструменты разведки по открытым источникам в одном месте: <b id="total">1000+</b> сайтов и программ в <b id="ncat">34</b> разделах. Ищите по названию, задаче или сайту, фильтруйте по цене и типу. Звёздочка сохраняет инструмент в «Избранное» в этом браузере.</p>
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Например: telegram, email, фото, санкции, суд" aria-label="Поиск инструментов" autocomplete="off">
+  </div>
+</header>
+<div class="bar">
+  <div class="wrap">
+    <div class="cats" id="cats" role="toolbar" aria-label="Разделы"></div>
+    <div class="filters">
+      <div class="seg" id="price" role="group" aria-label="Цена">
+        <button data-p="" aria-pressed="true">Любая цена</button>
+        <button data-p="free" aria-pressed="false">Бесплатно</button>
+        <button data-p="freemium" aria-pressed="false">Есть бесплатный план</button>
+        <button data-p="paid" aria-pressed="false">Платно</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="noinst"> Без установки</label>
+      <label class="tog"><input type="checkbox" id="noreg"> Без регистрации</label>
+      <label class="tog"><input type="checkbox" id="passive"> Только пассивные</label>
+      <label class="tog"><input type="checkbox" id="fav"> Избранное</label>
+    </div>
+  </div>
+</div>
+<main class="wrap">
+  <details>
+    <summary>Что значат метки</summary>
+    <div class="legend">
+      <span><span class="t free">бесплатно</span> без оплаты</span>
+      <span><span class="t freemium">есть бесплатный план</span> часть функций платная</span>
+      <span><span class="t">установка</span> программа или скрипт, ставится на ПК</span>
+      <span><span class="t">регистрация</span> нужен аккаунт</span>
+      <span><span class="t">шаблон</span> в ссылку подставьте свой ник, email или запрос</span>
+      <span><span class="t a">активный</span> сервис обращается к цели, её владелец может это заметить</span>
+      <span><span class="t w">с перебоями</span> сайт работает нестабильно</span>
+      <span><span class="t w">заблокирован в Украине</span> российский сервис, без VPN не откроется</span>
+      <span><span class="t k">из курса</span> есть в материалах проекта</span>
+      <span><span class="t ua">Украина</span> украинские реестры и сервисы</span>
+    </div>
+  </details>
+  <p class="count" id="count" aria-live="polite">Загрузка каталога…</p>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" hidden>Показать ещё</button>
+</main>
+<footer class="wrap">
+  <p><b>Законность.</b> Только открытые источники и законная цель. Никаких «пробивов», купленных или слитых баз, входа в чужие аккаунты (ст. 182 и 361 УК Украины, Закон «О защите персональных данных»). Поиск по лицу и проверку людей делайте только при наличии законного основания и фиксируйте в отчёте: цель, источник, дата.</p>
+  <p>Основа каталога: открытые данные <a href="https://github.com/lockfale/OSINT-Framework">OSINT Framework</a> (лицензия MIT). Все сайты проверены на доступность 12.12.2026, неработающие (72) убраны, как и снятые сервисы, IP-логгеры и базы с выгрузкой утечек. Добавлены украинские реестры и инструменты из материалов курса. Описания из OSINT Framework на английском, свои на русском. Обновлено: декабрь 2026.</p>
+</footer>
+<script>
+{
+const PR={free:'бесплатно',freemium:'есть бесплатный план',paid:'платно','free/freemium':'есть бесплатный план'};
+const UA='Украина';
+let all=[],cat='',price='',shown=60,favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem('osint-favs')||'[]'))}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const id=t=>t.u;
+function saveFav(){try{localStorage.setItem('osint-favs',JSON.stringify([...favs]))}catch(e){}}
+function chips(){
+  const n={};all.forEach(t=>n[t.c]=(n[t.c]||0)+1);
+  const order=[UA,...Object.keys(n).filter(c=>c!==UA).sort((a,b)=>n[b]-n[a])];
+  $('#cats').innerHTML=`<button class="chip" data-c="" aria-pressed="${!cat}">Все<span>${all.length}</span></button>`+
+    order.map(c=>`<button class="chip${c===UA?' ua':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c)}<span>${n[c]}</span></button>`).join('');
+  $('#ncat').textContent=order.length;
+}
+function match(t,words){
+  if(!words.length)return true;
+  const h=(t.n+' '+t.c+' '+t.s+' '+t.d+' '+(t.r||'')+' '+t.u).toLowerCase();
+  return words.every(w=>h.includes(w));
+}
+function filtered(){
+  const words=$('#q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const ni=$('#noinst').checked,nr=$('#noreg').checked,pa=$('#passive').checked,fv=$('#fav').checked;
+  return all.filter(t=>(!cat||t.c===cat)&&(!price||(price==='freemium'?(t.p==='freemium'||t.p==='free/freemium'):t.p===price))
+    &&(!ni||!t.f.includes('T'))&&(!nr||!t.f.includes('R'))&&(!pa||!t.a)&&(!fv||favs.has(id(t)))&&match(t,words));
+}
+function card(t){
+  const tags=[];
+  if(t.ua)tags.push('<span class="t ua">Украина</span>');
+  if(t.k)tags.push('<span class="t k">из курса</span>');
+  if(PR[t.p])tags.push(`<span class="t ${t.p==='free/freemium'?'freemium':t.p}">${PR[t.p]}</span>`);
+  if(t.f.includes('T'))tags.push('<span class="t">установка</span>');
+  if(t.f.includes('R'))tags.push('<span class="t">регистрация</span>');
+  if(t.f.includes('M'))tags.push('<span class="t">шаблон</span>');
+  if(t.f.includes('D'))tags.push('<span class="t">дорк</span>');
+  if(t.a)tags.push('<span class="t a">активный</span>');
+  if(t.w)tags.push('<span class="t w">с перебоями</span>');
+  if(t.b)tags.push('<span class="t w">заблокирован в Украине</span>');
+  const on=favs.has(id(t));
+  return `<article class="card"><div class="top"><a href="${esc(t.u)}" target="_blank" rel="noopener noreferrer">${esc(t.n)}</a><button class="star" data-id="${esc(id(t))}" aria-pressed="${on}" aria-label="В избранное">${on?'★':'☆'}</button></div>
+  <div class="host">${esc(host(t.u))}</div>
+  <div class="path">${esc(t.c)}${t.s?' · '+esc(t.s):''}</div>
+  ${t.r?`<p class="d">${esc(t.r)}</p>`:''}${t.d&&!t.r?`<p class="d en">${esc(t.d)}</p>`:''}
+  <div class="tags">${tags.join('')}</div></article>`;
+}
+function render(){
+  const list=filtered();
+  $('#count').innerHTML=list.length?`<b>${list.length}</b> ${list.length%10===1&&list.length%100!==11?'инструмент':(list.length%10>=2&&list.length%10<=4&&(list.length%100<10||list.length%100>=20)?'инструмента':'инструментов')}`:'';
+  $('#grid').innerHTML=list.length?list.slice(0,shown).map(card).join(''):'<p class="empty">Ничего не найдено. Попробуйте другое слово или снимите фильтры.</p>';
+  $('#more').hidden=list.length<=shown;
+  $('#more').textContent=`Показать ещё (${Math.max(0,list.length-shown)})`;
+}
+function reset(){shown=60;render()}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()});
+$('#price').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;price=b.dataset.p;document.querySelectorAll('#price button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()});
+['#noinst','#noreg','#passive','#fav'].forEach(s=>$(s).addEventListener('change',reset));
+let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(reset,120)});
+$('#more').addEventListener('click',()=>{shown+=90;render()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const k=b.dataset.id;favs.has(k)?favs.delete(k):favs.add(k);saveFav();const on=favs.has(k);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆'});
+fetch('tools.json').then(r=>r.json()).then(d=>{
+  all=d.sort((a,b)=>(b.k|0)-(a.k|0)||(b.ua|0)-(a.ua|0)||(a.f.includes('T')|0)-(b.f.includes('T')|0)||(a.w|0)-(b.w|0)||a.n.localeCompare(b.n));
+  $('#total').textContent=all.length;chips();render();
+}).catch(()=>{$('#count').textContent='Не удалось загрузить каталог. Обновите страницу.'});
+}
+</script>
+</body>
+</html>
