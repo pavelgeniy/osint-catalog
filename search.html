@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Быстрый поиск: OSINT-каталог</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--line:#1f4672;--ink:#f3f7fb;--mute:#a9c1d9;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#14513f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:18px;flex-wrap:wrap;padding:16px 0 0;font-size:15px}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--sky)}nav a[aria-current]{color:var(--ink);font-weight:600}
+header{padding:14px 0 8px}
+h1{font-weight:300;font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 8px}
+h2{font-weight:600;font-size:20px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 14px;max-width:72ch}
+.warn{border:1px solid #ffd500;background:#2a2a10;border-radius:12px;padding:10px 14px;font-size:15px;max-width:900px;margin:0 0 16px}
+.warn b{color:#ffd500}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 320px;font:inherit;font-size:19px;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--sky)}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--sky);background:transparent;color:var(--sky);cursor:pointer}
+.btn.pri{background:var(--sky);color:#0a2540;font-weight:600}
+.btn:hover{filter:brightness(1.12)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.types{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+.chip{flex:none;font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sky);color:#0a2540;border-color:var(--sky)}
+.det{color:var(--mute);font-size:15px;min-height:24px;margin:4px 0 0}
+.det b{color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:16px 0 30px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.grp{margin:0 0 20px}
+.grp h3{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.lk{display:flex;flex-direction:column;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:56px}
+.lk:hover{border-color:var(--sky)}
+.lk b{font-weight:600;font-size:16px}
+.lk small{color:var(--mute);font-size:13px;line-height:1.35}
+.lk.done{border-color:#2f8f6c}
+.lk.done b::after{content:" ✓";color:#5fd3a5}
+.tg{display:inline-block;font-size:12px;padding:0 6px;border-radius:5px;background:#173a63;color:var(--mute);margin-left:6px;vertical-align:2px}
+.tg.r{background:#4d3a12;color:#ffe08a}.tg.c{background:#173a63}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:900px){.side{position:static}}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:15px}
+.steps input{width:18px;height:18px;margin-top:3px;accent-color:var(--sky);flex:none}
+textarea{width:100%;min-height:200px;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.empty{color:var(--mute);padding:20px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sky);color:#0a2540;padding:8px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+footer p{max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Разделы сайта"><a href="./">Каталог инструментов</a><a href="search.html" aria-current="page">Быстрый поиск</a><a id="reportLink" href="#" hidden target="_blank" rel="noopener">Шаблон отчёта</a></nav>
+</div>
+<header class="wrap">
+  <h1>Быстрый поиск</h1>
+  <p class="sub">Введите ник, email, телефон, имя и фамилию, домен, IP, Telegram-юзернейм или код ЄДРПОУ. Страница сама определит тип и соберёт ссылки на бесплатные открытые источники с уже подставленным запросом, чек-лист шагов и поле для заметок.</p>
+  <p class="warn"><b>Только открытые источники и законная цель.</b> Страница работает целиком в вашем браузере: запрос и заметки никуда не отправляются и не сохраняются, после закрытия вкладки исчезают (сохраните их кнопкой «Скачать .txt»). Здесь нет утёкших баз и «пробива». Проверку людей делайте только при законном основании (ст. 182 УК Украины, Закон «О защите персональных данных»).</p>
+  <form class="search" id="form" autocomplete="off">
+    <input id="q" type="search" placeholder="Например: johndoe, ivan@gmail.com, +380 67 123 45 67, example.com" aria-label="Запрос">
+    <button class="btn pri" type="submit">Собрать ссылки</button>
+  </form>
+  <div class="types" id="types" role="toolbar" aria-label="Тип запроса"></div>
+  <p class="det" id="det" aria-live="polite"></p>
+</header>
+<main class="wrap layout">
+  <section id="out" aria-label="Ссылки для поиска"><p class="empty">Введите запрос выше. Пример: <a href="#" data-ex="example.com">example.com</a>, <a href="#" data-ex="@durov">@durov</a>, <a href="#" data-ex="00032112">00032112</a>.</p></section>
+  <aside class="side">
+    <div class="box">
+      <h2>Чек-лист</h2>
+      <ul class="steps" id="steps"><li class="hint">Появится после ввода запроса.</li></ul>
+    </div>
+    <div class="box">
+      <h2>Заметки</h2>
+      <label for="notes" class="hint" style="display:block;margin:0 0 6px">Что нашли, где, когда. Открытые ссылки добавляются в отчёт автоматически.</label>
+      <textarea id="notes" placeholder="Например: профиль GitHub создан в 2019, тот же аватар в X…"></textarea>
+      <div class="row">
+        <button class="btn pri" id="dl" type="button">Скачать .txt</button>
+        <button class="btn" id="cp" type="button">Копировать отчёт</button>
+        <button class="btn" id="clr" type="button">Очистить</button>
+      </div>
+      <p class="hint">Отчёт = запрос, тип, дата, отмеченные шаги, открытые источники со временем и ваши заметки.</p>
+    </div>
+  </aside>
+</main>
+<footer class="wrap">
+  <p>Ссылки ведут на сторонние сайты: они видят ваш запрос, как при обычном поиске. Пометка <span class="tg r">регистрация</span> значит, что сайт попросит войти, <span class="tg c">скопировать</span> значит, что сайт не принимает запрос в адресе: запрос копируется в буфер, вставьте его в поле поиска на сайте (Ctrl+V).</p>
+  <p>Часть сервисов взята из <a href="./">OSINT-каталога</a> (основа: <a href="https://github.com/lockfale/OSINT-Framework">OSINT Framework</a>, лицензия MIT). Обновлено: декабрь 2026.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+// Ссылка на шаблон отчёта (Google Doc). Пусто = пункт меню скрыт.
+const REPORT_URL='';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E=encodeURIComponent;
+const G=q=>'https://www.google.com/search?q='+E(q);
+
+const TYPES={
+  nick:'Ник / логин',email:'Email',phone:'Телефон',name:'Имя и фамилия / компания',
+  domain:'Домен / сайт',ip:'IP-адрес',tg:'Telegram',edrpou:'ЄДРПОУ / ИНН'
+};
+
+// Нормализация запроса под тип
+function norm(type,raw){
+  let q=raw.trim();
+  if(type==='tg'||type==='nick')q=q.replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'');
+  if(type==='domain')q=q.replace(/^https?:\/\//i,'').replace(/^www\./i,'').replace(/[/?#:].*$/,'').toLowerCase();
+  if(type==='email')q=q.toLowerCase();
+  if(type==='edrpou')q=q.replace(/\D/g,'');
+  return q;
+}
+function phoneParts(raw){
+  let d=raw.replace(/\D/g,'');
+  if(d.startsWith('00'))d=d.slice(2);
+  if(d.length===10&&d.startsWith('0'))d='38'+d;          // 067… → 38067…
+  if(d.length===9)d='380'+d;                              // 67… → 38067…
+  const ua=d.startsWith('380')&&d.length===12;
+  const local=ua?'0'+d.slice(3):'';
+  const pretty=ua?`+380 ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10)}`:'+'+d;
+  return {d,ua,local,pretty};
+}
+
+function detect(raw){
+  const s=raw.trim();
+  if(!s)return '';
+  if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s))return 'email';
+  if(/^(https?:\/\/)?(t\.me|telegram\.me)\//i.test(s)||/^@[a-z0-9_]{4,32}$/i.test(s))return 'tg';
+  if(/^(\d{1,3}\.){3}\d{1,3}$/.test(s)||/^[0-9a-f:]{6,}$/i.test(s)&&s.includes(':'))return 'ip';
+  const digits=s.replace(/\D/g,'');
+  if(/^\d{8}$/.test(s)||/^\d{10}$/.test(s)&&!s.startsWith('0'))return 'edrpou';
+  if(/^[+(\d][\d\s()\-.]{6,}$/.test(s)&&digits.length>=9&&digits.length<=15)return 'phone';
+  if(/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(s))return 'domain';
+  if(/\s/.test(s))return 'name';
+  return 'nick';
+}
+
+// Источники: [название, ссылка или null, описание, метки] ; метки: r = регистрация, c = скопировать и открыть сайт
+function build(type,q,raw){
+  const L=(n,u,d,f='')=>({n,u,d,f});
+  const C=(n,u,d,f='')=>({n,u,d,f:f+'c'});
+  switch(type){
+  case 'nick': return [
+    ['Сразу по сотням сайтов',[
+      L('WhatsMyName','https://whatsmyname.app/?q='+E(q),'Проверка ника на 600+ сайтах прямо в браузере'),
+      C('Namechk','https://namechk.com/','Занят ли ник в соцсетях и доменах'),
+      C('NameCheckup','https://namecheckup.com/','Ещё одна проверка ника по сервисам'),
+    ]],
+    ['Профили напрямую',[
+      L('Telegram','https://t.me/'+E(q),'Профиль, канал или бот с таким ником'),
+      L('Instagram','https://www.instagram.com/'+E(q)+'/','Профиль'),
+      L('TikTok','https://www.tiktok.com/@'+E(q),'Профиль'),
+      L('X (Twitter)','https://x.com/'+E(q),'Профиль'),
+      L('Facebook','https://www.facebook.com/'+E(q),'Профиль по короткому имени'),
+      L('YouTube','https://www.youtube.com/@'+E(q),'Канал'),
+      L('GitHub','https://github.com/'+E(q),'Профиль, репозитории, активность'),
+      L('GitHub: события','https://api.github.com/users/'+E(q)+'/events/public','Публичная активность в JSON, иногда видны email из коммитов'),
+      L('Reddit','https://www.reddit.com/user/'+E(q)+'/','Профиль, посты и комментарии'),
+      L('Keybase','https://keybase.io/'+E(q),'Связанные аккаунты и ключи'),
+    ]],
+    ['Поисковики',[
+      L('Google: точное совпадение',G(`"${q}"`),'Все упоминания ника'),
+      L('Google: соцсети',G(`"${q}" (site:instagram.com OR site:tiktok.com OR site:facebook.com OR site:x.com OR site:t.me OR site:linkedin.com)`),'Ник внутри соцсетей'),
+      L('Google: форумы и пасты',G(`"${q}" (inurl:forum OR inurl:profile OR inurl:member OR site:pastebin.com)`),'Профили на форумах и публичные пасты'),
+      L('Bing',`https://www.bing.com/search?q=${E('"'+q+'"')}`,'Другая выдача, часто находит то, чего нет в Google'),
+      L('DuckDuckGo',`https://duckduckgo.com/?q=${E('"'+q+'"')}`,'Выдача без персонализации'),
+      L('Wayback: профиль Instagram',`https://web.archive.org/web/*/instagram.com/${E(q)}*`,'Архивные копии (если профиль удалён)'),
+    ]],
+  ];
+  case 'email':{
+    const dom=q.split('@')[1]||'';
+    const user=q.split('@')[0];
+    return [
+    ['Поисковики',[
+      L('Google: точное совпадение',G(`"${q}"`),'Где адрес упоминается публично'),
+      L('Google: документы',G(`"${q}" (filetype:pdf OR filetype:doc OR filetype:docx OR filetype:xls OR filetype:xlsx)`),'Адрес в открытых документах'),
+      L('Bing',`https://www.bing.com/search?q=${E('"'+q+'"')}`,'Другая выдача'),
+      L('GitHub: коммиты',`https://github.com/search?q=${E(q)}&type=commits`,'Коммиты, подписанные этим адресом','r'),
+    ]],
+    ['Сервисы по email',[
+      L('Gravatar','#gravatar','Аватар и профиль, если адрес привязан к Gravatar (хэш считается у вас в браузере)'),
+      L('PGP-ключи (keys.openpgp.org)','https://keys.openpgp.org/search?q='+E(q),'Опубликованный PGP-ключ'),
+      L('ProtonMail: ключ','https://api.protonmail.ch/pks/lookup?op=index&search='+E(q),'Есть ли такой ящик Proton'),
+      C('Epieos','https://tools.epieos.com/email.php','Привязанные Google-аккаунт и сервисы','r'),
+      C('Have I Been Pwned','https://haveibeenpwned.com/','Только названия утечек, где был адрес (без самих данных)'),
+      C('Hudson Rock','https://www.hudsonrock.com/threat-intelligence-cybercrime-tools','Был ли адрес в логах стилеров (только факт)'),
+      C('Reacher','https://reacher.email','Существует ли ящик (проверка через SMTP)'),
+    ]],
+    ['Домен адреса'+(dom?': '+dom:''),dom?[
+      L('MX и почта домена','https://mxtoolbox.com/SuperTool.aspx?action=mx%3a'+E(dom)+'&run=toolpage','Почтовые серверы, SPF, DMARC'),
+      L('Hunter: другие адреса домена','https://hunter.io/search/'+E(dom),'Формат адресов компании','r'),
+      L('Whois домена','https://who.is/whois/'+E(dom),'Владелец и даты'),
+      L('Ник отдельно: WhatsMyName','https://whatsmyname.app/?q='+E(user),'Часть до @ часто совпадает с ником'),
+    ]:[]],
+  ];}
+  case 'phone':{
+    const p=phoneParts(raw);
+    const variants=[`"${p.pretty}"`,`"+${p.d}"`,`"${p.d}"`];
+    if(p.ua){variants.push(`"${p.local}"`,`"${p.local.slice(0,3)} ${p.local.slice(3,6)} ${p.local.slice(6,8)} ${p.local.slice(8)}"`,`"${p.local.slice(0,3)}-${p.local.slice(3,6)}-${p.local.slice(6,8)}-${p.local.slice(8)}"`);}
+    return [
+    ['Мессенджеры (откройте, если номер открыт в настройках приватности)',[
+      L('Telegram','https://t.me/+'+p.d,'Профиль, если поиск по номеру разрешён'),
+      L('WhatsApp','https://wa.me/'+p.d,'Есть ли WhatsApp, имя и фото видны после открытия чата'),
+      L('Viber','viber://chat?number=%2B'+p.d,'Откроется приложение Viber, если установлено'),
+    ]],
+    ['Поисковики',[
+      L('Google: все форматы номера',G(variants.join(' OR ')),'Объявления, сайты компаний, отзывы'),
+      L('Google: объявления',G(`(${variants.slice(0,4).join(' OR ')}) (site:olx.ua OR site:auto.ria.com OR site:dom.ria.com OR site:prom.ua)`),'Номер в объявлениях Украины'),
+      L('Bing',`https://www.bing.com/search?q=${E(variants.join(' OR '))}`,'Другая выдача'),
+    ]],
+    ['Справочники и проверка номера',[
+      C('Numbering Plans','https://www.numberingplans.com/?page=analysis&sub=phonenr','Страна, оператор, тип номера (моб./стац.)'),
+      C('Phone Validator','https://www.phonevalidator.com/index.aspx','Тип линии и оператор'),
+      C('Truecaller','https://www.truecaller.com/','Имя из общей книги контактов','r'),
+      C('Numverify','https://numverify.com/','Проверка формата и оператора'),
+    ]],
+  ];}
+  case 'name': return [
+    ['Поисковики',[
+      L('Google: точное имя',G(`"${q}"`),'Все упоминания'),
+      L('Google: соцсети',G(`"${q}" (site:facebook.com OR site:linkedin.com OR site:instagram.com OR site:t.me)`),'Профили в соцсетях'),
+      L('Google: документы',G(`"${q}" (filetype:pdf OR filetype:doc OR filetype:docx)`),'Приказы, списки, публикации'),
+      L('Google: Украина (gov.ua)',G(`"${q}" site:gov.ua`),'Упоминания на государственных сайтах'),
+      L('Bing',`https://www.bing.com/search?q=${E('"'+q+'"')}`,'Другая выдача'),
+    ]],
+    ['Соцсети',[
+      L('Facebook: люди','https://www.facebook.com/search/people/?q='+E(q),'Поиск людей','r'),
+      L('LinkedIn: люди','https://www.linkedin.com/search/results/people/?keywords='+E(q),'Работа, должность, компания','r'),
+      L('YouTube','https://www.youtube.com/results?search_query='+E('"'+q+'"'),'Видео с упоминанием'),
+    ]],
+    ['Украина: публичные реестры',[
+      L('Декларации (declarations.com.ua)','https://declarations.com.ua/search?q='+E(q),'Декларации чиновников и депутатов'),
+      L('PEP.org.ua','https://pep.org.ua/uk/search?q='+E(q),'Политически значимые лица и связи'),
+      C('Opendatabot','https://opendatabot.ua/','ФЛП, компании, суды по ФИО'),
+      C('YouControl','https://youcontrol.com.ua/','Связи с компаниями','r'),
+      C('Реестр судебных решений','https://reyestr.court.gov.ua/','Поиск по стороне дела'),
+      C('Реестр должников','https://erb.minjust.gov.ua/','Исполнительные производства'),
+      C('Реестр санкций СНБО','https://drs.nsdc.gov.ua/','Есть ли лицо под санкциями'),
+    ]],
+    ['Санкции и мир',[
+      L('OpenSanctions','https://www.opensanctions.org/search/?q='+E(q),'Санкции, PEP, розыск по всему миру'),
+      L('OpenCorporates: должностные лица','https://opencorporates.com/officers?q='+E(q),'Директора и учредители компаний'),
+      L('Википедия','https://uk.wikipedia.org/w/index.php?search='+E(q),'Если публичная персона'),
+    ]],
+  ];
+  case 'domain': return [
+    ['Регистрация и DNS',[
+      L('Whois (ICANN)','https://lookup.icann.org/en/lookup?name='+E(q),'Регистратор, даты, контакты (если не скрыты)'),
+      L('Whois (who.is)','https://who.is/whois/'+E(q),'То же, плюс DNS'),
+      L('Сертификаты (crt.sh)','https://crt.sh/?q='+E(q),'Поддомены из SSL-сертификатов'),
+      L('Сертификаты: поддомены','https://crt.sh/?q='+E('%.'+q),'Все *.'+q),
+      L('MXToolbox','https://mxtoolbox.com/SuperTool.aspx?action=mx%3a'+E(q)+'&run=toolpage','Почта, SPF, DMARC'),
+      L('Соседи по IP (ViewDNS)','https://viewdns.info/reverseip/?host='+E(q)+'&t=1','Другие сайты на том же сервере'),
+      L('SecurityTrails','https://securitytrails.com/domain/'+E(q)+'/dns','История DNS','r'),
+    ]],
+    ['Архивы и содержимое',[
+      L('Wayback Machine','https://web.archive.org/web/*/'+E(q)+'*','Все архивные копии страниц'),
+      L('archive.today','https://archive.ph/'+E(q),'Снимки страниц'),
+      L('BuiltWith','https://builtwith.com/'+E(q),'Технологии, аналитика, счётчики'),
+      L('urlscan.io','https://urlscan.io/domain/'+E(q),'Сканы сайта, связи, скриншоты'),
+      L('VirusTotal','https://www.virustotal.com/gui/domain/'+E(q),'Репутация, связанные IP и файлы'),
+    ]],
+    ['Google dorks',[
+      L('Все страницы сайта',G('site:'+q),'Что проиндексировано'),
+      L('Документы на сайте',G(`site:${q} (filetype:pdf OR filetype:doc OR filetype:docx OR filetype:xls OR filetype:xlsx OR filetype:ppt)`),'Открытые файлы'),
+      L('Поддомены',G(`site:*.${q} -site:www.${q}`),'Поддомены в выдаче'),
+      L('Email-адреса домена',G(`"@${q}"`),'Адреса сотрудников в открытом доступе'),
+      L('Упоминания извне',G(`"${q}" -site:${q}`),'Кто ссылается и обсуждает'),
+      L('Hunter: адреса домена','https://hunter.io/search/'+E(q),'Формат и найденные адреса','r'),
+    ]],
+  ];
+  case 'ip': return [
+    ['IP-адрес',[
+      L('ipinfo','https://ipinfo.io/'+E(q),'Провайдер, страна, город (приблизительно)'),
+      L('Hurricane Electric BGP','https://bgp.he.net/ip/'+E(q),'ASN, сеть, владелец блока'),
+      L('Соседи по IP (ViewDNS)','https://viewdns.info/reverseip/?host='+E(q)+'&t=1','Сайты на этом IP'),
+      L('AbuseIPDB','https://www.abuseipdb.com/check/'+E(q),'Жалобы на спам и атаки'),
+      L('VirusTotal','https://www.virustotal.com/gui/ip-address/'+E(q),'Репутация, домены'),
+      L('Shodan','https://www.shodan.io/host/'+E(q),'Открытые сервисы (данные из индекса, без сканирования)','r'),
+      L('Censys','https://search.censys.io/hosts/'+E(q),'Сервисы и сертификаты','r'),
+      L('Google',G(`"${q}"`),'Упоминания IP'),
+    ]],
+  ];
+  case 'tg': return [
+    ['Telegram',[
+      L('Профиль / канал','https://t.me/'+E(q),'Имя, описание, аватар'),
+      L('Лента канала без аккаунта','https://t.me/s/'+E(q),'Публичные посты (только для каналов)'),
+      L('Поиск по Telegram (Google CSE)','https://cse.google.com/cse?cx=006368593537057042503:efxu7xprihg#gsc.q='+E(q),'Упоминания в публичных каналах'),
+      L('Google: упоминания',G(`"t.me/${q}" OR "@${q}"`),'Кто ссылается на аккаунт'),
+      C('TGStat','https://tgstat.com/','Статистика канала, упоминания, история названий'),
+    ]],
+    ['Тот же ник на других сайтах',[
+      L('WhatsMyName','https://whatsmyname.app/?q='+E(q),'Проверка по 600+ сайтам'),
+      L('Instagram','https://www.instagram.com/'+E(q)+'/','Профиль'),
+      L('X (Twitter)','https://x.com/'+E(q),'Профиль'),
+      L('GitHub','https://github.com/'+E(q),'Профиль'),
+      L('Google: ник',G(`"${q}"`),'Все упоминания'),
+    ]],
+  ];
+  case 'edrpou': return [
+    ['Украинские реестры',[
+      L('Opendatabot','https://opendatabot.ua/c/'+E(q),'Карточка компании, суды, долги'),
+      L('YouControl','https://youcontrol.com.ua/catalog/company_details/'+E(q)+'/','Досье, связи, бенефициары (часть платно)'),
+      L('Clarity Project','https://clarity-project.info/edr/'+E(q),'Карточка, тендеры, финансы'),
+      L('OpenCorporates','https://opencorporates.com/companies?q='+E(q)+'&jurisdiction_code=ua','Международная база компаний'),
+      C('ЕДР (Минюст)','https://usr.minjust.gov.ua/','Официальная выписка из реестра'),
+      C('Prozorro','https://prozorro.gov.ua/','Тендеры и закупки по коду'),
+      C('Реестр судебных решений','https://reyestr.court.gov.ua/','Суды по коду ЄДРПОУ'),
+      C('Реестр санкций СНБО','https://drs.nsdc.gov.ua/','Санкции против компании'),
+    ]],
+    ['Поиск',[
+      L('Google: код',G(`"${q}"`),'Упоминания кода в документах и новостях'),
+      L('Google: документы',G(`"${q}" (filetype:pdf OR filetype:doc OR filetype:docx)`),'Договоры, приказы, отчёты'),
+      L('OpenSanctions','https://www.opensanctions.org/search/?q='+E(q),'Санкционные списки'),
+    ]],
+  ];
+  }
+  return [];
+}
+
+const STEPS={
+  nick:['Проверить ник на WhatsMyName, отметить найденные профили','Открыть основные профили, сохранить скриншоты с датой','Сравнить аватары, имена, био, ссылки между профилями','Обратный поиск аватара по картинке (Google Lens, Bing, TinEye)','Поиск в Google и Bing, архивные копии удалённых профилей','Записать вывод: какие профили точно один человек и почему'],
+  email:['Поиск адреса в Google, Bing и документах','Gravatar, PGP, GitHub-коммиты','Epieos / привязанные сервисы','Только названия утечек (HIBP), без скачивания данных','Ник до @ проверить как отдельный ник','Домен адреса: компания, формат почты'],
+  phone:['Определить страну, оператора, тип номера','Проверить Telegram, WhatsApp, Viber (имя, фото)','Поиск номера во всех форматах в Google и Bing','Объявления (OLX, RIA, Prom) и сайты компаний','Записать, какие данные подтверждены двумя источниками'],
+  name:['Поиск точного ФИО в Google и Bing, варианты написания (укр/рус/лат)','Соцсети: Facebook, LinkedIn, Instagram','Украинские реестры: ФЛП, компании, суды, декларации, PEP','Санкции и розыск (OpenSanctions, СНБО)','Отделить однофамильцев: возраст, город, место работы'],
+  domain:['Whois: регистратор, даты, владелец','Сертификаты и поддомены (crt.sh)','DNS, почта, соседи по IP','Архив (Wayback): как сайт выглядел раньше, старые контакты','Технологии и счётчики аналитики (BuiltWith)','Google dorks: документы, email, упоминания','Репутация (VirusTotal, urlscan)'],
+  ip:['Провайдер и ASN (ipinfo, BGP HE)','Сайты на этом IP','Репутация и жалобы (AbuseIPDB, VirusTotal)','Открытые сервисы из индекса Shodan / Censys','Помнить: геолокация IP приблизительная'],
+  tg:['Открыть профиль или канал, записать имя, описание, ID','Лента канала t.me/s, дата первого поста','Упоминания в других каналах (Google CSE, TGStat)','Тот же ник на других сайтах','Скриншоты с датой и ссылкой'],
+  edrpou:['Карточка в Opendatabot / ЕДР: директор, учредители, адрес, КВЭД','Бенефициары и связанные компании','Суды и исполнительные производства','Тендеры (Prozorro)','Санкции (СНБО, OpenSanctions)','Упоминания в новостях и документах'],
+};
+
+let type='',forced='',q='',opened=[],checked=new Set();
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+
+function renderTypes(){
+  $('#types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${type===k}">${v}</button>`).join('');
+}
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+async function run(){
+  const raw=$('#q').value;
+  const auto=detect(raw);
+  type=forced||auto;
+  renderTypes();
+  if(!raw.trim()){$('#det').textContent='';return}
+  q=norm(type,raw);
+  const pp=type==='phone'?phoneParts(raw):null;
+  const shown=type==='phone'?pp.pretty:q;
+  $('#det').innerHTML=`Тип: <b>${esc(TYPES[type])}</b>${forced?' (выбран вручную)':' (определён автоматически, можно сменить)'} · запрос: <b>${esc(shown)}</b>`;
+  const groups=build(type,q,raw).filter(g=>g[1].length);
+  let grav='';
+  if(type==='email'&&window.crypto&&crypto.subtle){try{grav='https://gravatar.com/avatar/'+await sha256(q)+'?d=404&s=400'}catch(e){}}
+  $('#out').innerHTML=groups.map(([title,items])=>`<div class="grp"><h3>${esc(title)}</h3><div class="links">${items.map(it=>{
+    let u=it.u==='#gravatar'?grav:it.u;
+    if(!u)return '';
+    const tags=(it.f.includes('r')?'<span class="tg r">регистрация</span>':'')+(it.f.includes('c')?'<span class="tg c">скопировать</span>':'');
+    const done=opened.some(o=>o.u===u)?' done':'';
+    return `<a class="lk${done}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-n="${esc(it.n)}" data-c="${it.f.includes('c')?1:''}"><b>${esc(it.n)}${tags}</b><small>${esc(it.d)}</small></a>`;
+  }).join('')}</div></div>`).join('')+catalogBlock(groups.flatMap(g=>g[1].map(i=>i.u)));
+  const st=STEPS[type]||[];
+  $('#steps').innerHTML=st.map((s,i)=>`<li><label><input type="checkbox" data-s="${i}" ${checked.has(type+i)?'checked':''}> ${esc(s)}</label></li>`).join('');
+}
+
+// Дополнительно: веб-инструменты из каталога по теме
+let cat=[];
+const CATMAP={nick:['Никнейм / логин'],email:['Email'],phone:['Телефон'],name:['Поиск людей'],domain:['Домены и сайты'],ip:['IP и сети'],tg:['Мессенджеры'],edrpou:['Украина','Компании и реестры']};
+fetch('tools.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{cat=d;if(type)run()}).catch(()=>{});
+function catalogBlock(urls){
+  const cs=CATMAP[type]||[];
+  const used=new Set(urls.map(u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}}));
+  const list=cat.filter(t=>cs.includes(t.c)&&!t.f.includes('T')&&!t.b&&t.p!=='paid'&&!/github\.com/.test(t.u)).filter(t=>{try{return !used.has(new URL(t.u).hostname.replace(/^www\./,''))}catch(e){return false}});
+  if(!list.length)return '';
+  return `<div class="grp"><h3>Ещё из каталога (${list.length}): откройте сайт и вставьте запрос</h3><div class="links">${list.slice(0,24).map(t=>`<a class="lk" href="${esc(t.u)}" target="_blank" rel="noopener noreferrer" data-n="${esc(t.n)}" data-c="1"><b>${esc(t.n)}<span class="tg c">скопировать</span></b><small>${esc((t.d||'').slice(0,110))}${(t.d||'').length>110?'…':''}</small></a>`).join('')}</div></div>`;
+}
+
+$('#form').addEventListener('submit',e=>{e.preventDefault();forced='';run()});
+let tmr;$('#q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{forced='';run()},350)});
+$('#types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;forced=b.dataset.t;run()});
+$('#out').addEventListener('click',async e=>{
+  const ex=e.target.closest('[data-ex]');
+  if(ex){e.preventDefault();$('#q').value=ex.dataset.ex;forced='';run();return}
+  const a=e.target.closest('a.lk');if(!a)return;
+  if(a.dataset.c){const pp=type==='phone'?phoneParts($('#q').value).pretty:q;if(await copy(pp))toast('Запрос скопирован: вставьте на сайте (Ctrl+V)')}
+  opened.push({n:a.dataset.n,u:a.href,t:new Date()});a.classList.add('done');
+});
+$('#steps').addEventListener('change',e=>{const i=e.target.dataset.s;if(i==null)return;const k=type+i;e.target.checked?checked.add(k):checked.delete(k)});
+
+function report(){
+  const now=new Date();
+  const f=d=>d.toLocaleString('ru-RU');
+  const st=(STEPS[type]||[]).map((s,i)=>`[${checked.has(type+i)?'x':' '}] ${s}`).join('\n');
+  const src=opened.map(o=>`${f(o.t)}  ${o.n}  ${o.u}`).join('\n');
+  return `OSINT: быстрый поиск
+Дата: ${f(now)}
+Запрос: ${type==='phone'?phoneParts($('#q').value).pretty:q}
+Тип: ${TYPES[type]||'-'}
+Цель и законное основание:
+
+Чек-лист:
+${st||'-'}
+
+Открытые источники:
+${src||'-'}
+
+Заметки:
+${$('#notes').value.trim()||'-'}
+
+Только открытые источники. Составлено на pavelgeniy.github.io/osint-catalog/search.html
+`;
+}
+$('#dl').addEventListener('click',()=>{
+  const b=new Blob([report()],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  const safe=(q||'osint').replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(0,40);
+  a.download=`osint-${safe}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$('#cp').addEventListener('click',async()=>{if(await copy(report()))toast('Отчёт скопирован')});
+$('#clr').addEventListener('click',()=>{if(!$('#notes').value&&!opened.length&&!checked.size)return;if(confirm('Очистить заметки, отметки и список открытых источников?')){$('#notes').value='';opened=[];checked.clear();run()}});
+window.addEventListener('beforeunload',e=>{if($('#notes').value.trim()||opened.length){e.preventDefault();e.returnValue=''}});
+
+if(REPORT_URL){const r=$('#reportLink');r.href=REPORT_URL;r.hidden=false}
+renderTypes();
+}
+</script>
+</body>
+</html>
