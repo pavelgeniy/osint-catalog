@@ -50,7 +50,7 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8p
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .t{font-size:13px;padding:2px 8px;border-radius:6px;background:#173a63;color:var(--ink)}
 .t.free{background:#14513f}.t.freemium{background:#3d4a1a}.t.paid{background:#5a2236}
-.t.a{background:#5a2236}.t.w{background:#4d3a12}.t.k{background:var(--pink);color:#0a2540}.t.ua{background:#ffd500;color:#0a2540}
+.t.a{background:#5a2236}.t.w{background:#4d3a12}.t.k{background:var(--pink);color:#0a2540}.t.cg{background:var(--sky);color:#0a2540}.t.ua{background:#ffd500;color:#0a2540}
 .more{display:block;margin:6px auto 30px;font:inherit;font-size:16px;min-height:44px;padding:8px 22px;border-radius:10px;border:1px solid var(--sky);background:transparent;color:var(--sky);cursor:pointer}
 .empty{color:var(--mute);padding:30px 0}
 details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 0}
@@ -100,6 +100,7 @@ footer p{max-width:80ch}
       <span><span class="t w">с перебоями</span> сайт работает нестабильно</span>
       <span><span class="t w">заблокирован в Украине</span> российский сервис, без VPN не откроется</span>
       <span><span class="t k">из курса</span> есть в материалах проекта</span>
+      <span><span class="t cg">из канала CodeGuard</span> GitHub-инструменты из разбора Telegram-канала</span>
       <span><span class="t ua">Украина</span> украинские реестры и сервисы</span>
     </div>
   </details>
@@ -109,7 +110,7 @@ footer p{max-width:80ch}
 </main>
 <footer class="wrap">
   <p><b>Законность.</b> Только открытые источники и законная цель. Никаких «пробивов», купленных или слитых баз, входа в чужие аккаунты (ст. 182 и 361 УК Украины, Закон «О защите персональных данных»). Поиск по лицу и проверку людей делайте только при наличии законного основания и фиксируйте в отчёте: цель, источник, дата.</p>
-  <p>Основа каталога: открытые данные <a href="https://github.com/lockfale/OSINT-Framework">OSINT Framework</a> (лицензия MIT). Все сайты проверены на доступность 12.12.2026, неработающие (72) убраны, как и снятые сервисы, IP-логгеры и базы с выгрузкой утечек. Добавлены украинские реестры и инструменты из материалов курса. Описания из OSINT Framework на английском, свои на русском. Обновлено: декабрь 2026.</p>
+  <p>Основа каталога: открытые данные <a href="https://github.com/lockfale/OSINT-Framework">OSINT Framework</a> (лицензия MIT). Все сайты проверены на доступность 12.12.2026, неработающие (72) убраны, как и снятые сервисы, IP-логгеры и базы с выгрузкой утечек. Добавлены украинские реестры, инструменты из материалов курса и 43 GitHub-проекта из канала CodeGuard: OSINT (только легальные, без «пробива», утечек и атакующих утилит). Описания из OSINT Framework на английском, свои на русском. Обновлено: декабрь 2026.</p>
 </footer>
 <script>
 {
@@ -144,6 +145,7 @@ function card(t){
   const tags=[];
   if(t.ua)tags.push('<span class="t ua">Украина</span>');
   if(t.k)tags.push('<span class="t k">из курса</span>');
+  if(t.cg)tags.push('<span class="t cg">из канала CodeGuard</span>');
   if(PR[t.p])tags.push(`<span class="t ${t.p==='free/freemium'?'freemium':t.p}">${PR[t.p]}</span>`);
   if(t.f.includes('T'))tags.push('<span class="t">установка</span>');
   if(t.f.includes('R'))tags.push('<span class="t">регистрация</span>');
