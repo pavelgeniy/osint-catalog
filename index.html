@@ -175,7 +175,7 @@ $('#price').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(reset,120)});
 $('#more').addEventListener('click',()=>{shown+=90;render()});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const k=b.dataset.id;favs.has(k)?favs.delete(k):favs.add(k);saveFav();const on=favs.has(k);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆'});
-fetch('tools.json').then(r=>r.json()).then(d=>{
+fetch('tools.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   all=d.sort((a,b)=>(b.k|0)-(a.k|0)||(b.ua|0)-(a.ua|0)||(a.f.includes('T')|0)-(b.f.includes('T')|0)||(a.w|0)-(b.w|0)||a.n.localeCompare(b.n));
   $('#total').textContent=all.length;chips();render();
 }).catch(()=>{$('#count').textContent='Не удалось загрузить каталог. Обновите страницу.'});
